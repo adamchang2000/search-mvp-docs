@@ -38,6 +38,10 @@ mentions a tool the set doesn't offer. Pass the same set as `tools=` to `run_too
 helpers. `ALL_TOOLS` is every tool the SDK has; it grows when a new SDK version adds one. `record_answer_sources`
 costs a model call per reply ([why](/feedback/answer-sources)).
 
+Every call `run_tool_call` makes sends the set's id as `X-Search-Tool-Set`, so we can tell which tool
+descriptions your model saw. To name your app, pass `client=` once to `SearchClient` (e.g.
+`SearchClient(client="my-agent/1.2")`); it's sent as `X-Search-Client`, exactly as you give it.
+
 `client_model` is optional: the model making the calls, as its provider names it. The per-provider helpers
 (`handle_tool_calls`, `handle_tool_use`) fill it in from the model's response.
 
