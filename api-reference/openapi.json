@@ -443,7 +443,7 @@
           "objective": {
             "anyOf": [
               {
-                "maxLength": 4000,
+                "maxLength": 1000,
                 "type": "string"
               },
               {
