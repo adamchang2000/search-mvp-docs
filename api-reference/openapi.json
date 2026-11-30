@@ -325,6 +325,12 @@
             "title": "Web Query Ref",
             "type": "string"
           },
+          "id": {
+            "deprecated": true,
+            "description": "Deprecated: the same value as `web_query_ref`, kept for clients written before it was renamed.",
+            "title": "Id",
+            "type": "string"
+          },
           "query": {
             "title": "Query",
             "type": "string"
@@ -347,6 +353,7 @@
         },
         "required": [
           "web_query_ref",
+          "id",
           "query",
           "results",
           "usage",
@@ -504,6 +511,12 @@
             "title": "Web Query Ref",
             "type": "string"
           },
+          "id": {
+            "deprecated": true,
+            "description": "Deprecated: the same value as `web_query_ref`, kept for clients written before it was renamed.",
+            "title": "Id",
+            "type": "string"
+          },
           "url": {
             "description": "The page's URL after redirects.",
             "title": "Url",
@@ -565,6 +578,7 @@
         },
         "required": [
           "web_query_ref",
+          "id",
           "url",
           "title",
           "content",
