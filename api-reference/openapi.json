@@ -182,10 +182,10 @@
         ]
       }
     },
-    "/api/v1/feedback": {
+    "/api/v1/feedback/source-disagreements": {
       "post": {
-        "operationId": "search_mvp_src_api_feedback_feedback",
-        "summary": "Feedback",
+        "operationId": "search_mvp_src_api_feedback_source_disagreement",
+        "summary": "Source Disagreement",
         "parameters": [],
         "responses": {
           "201": {
@@ -239,7 +239,7 @@
             }
           }
         },
-        "description": "Record that sources disagreed about a fact, and which one you went with. Every record is stored. One that\ndoesn't match the schema, or cites a source that isn't among your searches' results or fetched pages of the\nlast 7 days, gets a 422 `invalid_record` listing what's wrong.",
+        "description": "Record that sources disagreed about a fact, and which one you went with (the record_source_disagreement tool's\narguments). Every record is stored. One that doesn't match the schema, or cites a source that isn't among your\nsearches' results or fetched pages of the last 7 days, gets a 422 `invalid_record` listing what's wrong.",
         "tags": [
           "feedback"
         ],
@@ -247,7 +247,163 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/FeedbackIn"
+                "$ref": "#/components/schemas/SourceDisagreementIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/feedback/user-feedback": {
+      "post": {
+        "operationId": "search_mvp_src_api_feedback_user_feedback",
+        "summary": "User Feedback",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedbackOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Content Too Large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          }
+        },
+        "description": "Record that the user reacted to a source or result you gave them (questioned it, said it was wrong, or wanted\nsomething else), and what checking found (the record_user_feedback tool's arguments). Never send the user's\nwords. Stored and checked as source disagreements are: a 422 `invalid_record` lists what's wrong.",
+        "tags": [
+          "feedback"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserFeedbackIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/feedback/answer-sources": {
+      "post": {
+        "operationId": "search_mvp_src_api_feedback_answer_sources",
+        "summary": "Answer Sources",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedbackOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Content Too Large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          }
+        },
+        "description": "Record which sources shaped a reply: up to 3 that steered it toward its answer and up to 3 that steered it away\nfrom something (the record_answer_sources tool's arguments), once per reply. Stored and checked as source\ndisagreements are: a 422 `invalid_record` lists what's wrong.",
+        "tags": [
+          "feedback"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnswerSourcesIn"
               }
             }
           },
@@ -699,15 +855,9 @@
         "title": "FeedbackOut",
         "type": "object"
       },
-      "FeedbackIn": {
+      "SourceDisagreementIn": {
         "additionalProperties": false,
         "properties": {
-          "type": {
-            "const": "source_disagreement",
-            "description": "The kind of feedback; only `source_disagreement` so far.",
-            "title": "Type",
-            "type": "string"
-          },
           "record": {
             "$ref": "#/components/schemas/SourceDisagreementRecord",
             "description": "The disagreement: the fact, the source you went with, and each source you set aside."
@@ -745,10 +895,99 @@
           }
         },
         "required": [
-          "type",
           "record"
         ],
-        "title": "FeedbackIn",
+        "title": "SourceDisagreementIn",
+        "type": "object"
+      },
+      "UserFeedbackIn": {
+        "additionalProperties": false,
+        "properties": {
+          "record": {
+            "$ref": "#/components/schemas/UserFeedbackRecord",
+            "description": "What the user signalled, the sources it was about, what checking found, and better sources."
+          },
+          "client_model": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The model generating this request and reading the results, as its provider names it, e.g. `claude-opus-5-5`. Optional; stored as given.",
+            "title": "Client Model"
+          },
+          "user_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "An opaque id you assign to the end user this request is made for, such as a UUID; it lets us attribute calls to that end user rather than your whole organization. Must not contain personal information such as an email address, phone number, username or name: hash such values first, as SHA-256 in hex or base64url without padding. 1 to 64 characters: letters, digits, underscores and hyphens. Optional: leave it out when there's no end user.",
+            "examples": [
+              "7f3a9c52-1d4e-4b8a-9e60-2c5d8a1f0b37"
+            ],
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "title": "User Id"
+          }
+        },
+        "required": [
+          "record"
+        ],
+        "title": "UserFeedbackIn",
+        "type": "object"
+      },
+      "AnswerSourcesIn": {
+        "additionalProperties": false,
+        "properties": {
+          "record": {
+            "$ref": "#/components/schemas/AnswerSourcesRecord",
+            "description": "The sources that steered the reply toward its answer (positive) and away from something (negative)."
+          },
+          "client_model": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The model generating this request and reading the results, as its provider names it, e.g. `claude-opus-5-5`. Optional; stored as given.",
+            "title": "Client Model"
+          },
+          "user_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "An opaque id you assign to the end user this request is made for, such as a UUID; it lets us attribute calls to that end user rather than your whole organization. Must not contain personal information such as an email address, phone number, username or name: hash such values first, as SHA-256 in hex or base64url without padding. 1 to 64 characters: letters, digits, underscores and hyphens. Optional: leave it out when there's no end user.",
+            "examples": [
+              "7f3a9c52-1d4e-4b8a-9e60-2c5d8a1f0b37"
+            ],
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "title": "User Id"
+          }
+        },
+        "required": [
+          "record"
+        ],
+        "title": "AnswerSourcesIn",
         "type": "object"
       },
       "SourceDisagreementRecord": {
@@ -864,6 +1103,164 @@
           "went_with",
           "set_aside",
           "prompted_by_user"
+        ]
+      },
+      "UserFeedbackRecord": {
+        "type": "object",
+        "properties": {
+          "signal": {
+            "type": "string",
+            "enum": [
+              "disputed_fact",
+              "said_result_wrong",
+              "wanted_something_else"
+            ],
+            "description": "What the user signalled. disputed_fact: they questioned something you told them: a fact (a price, a date, opening hours) or an impression from your sources (how busy, quiet or touristy a place is, how a product wears). said_result_wrong: they said a link or result you gave them is wrong or doesn't match what they asked for. wanted_something_else: they asked for a different seller, brand, site or kind of result, even mildly (\"these look fine, but…\", \"anything from X?\"); what you gave may do, but isn't what they want."
+          },
+          "about": {
+            "type": "array",
+            "description": "The sources or results the user reacted to: the one your claim came from, or the links you gave. Empty if it wasn't about particular ones.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "web_query_ref": {
+                  "type": "string",
+                  "description": "The web_query_ref of the search that returned it, exactly as shown in that search's header, or of the web_fetch call you read it with, exactly as shown at the top of the page (e.g. \"482913570\")."
+                },
+                "url": {
+                  "type": "string",
+                  "description": "The source's URL, exactly as shown with the result, or as you opened it with web_fetch."
+                }
+              },
+              "required": [
+                "web_query_ref",
+                "url"
+              ]
+            }
+          },
+          "issue": {
+            "type": "string",
+            "description": "What fell short, said about the sources: for disputed_fact, the claim that was questioned, as the source made it (e.g. \"the Epic Pass costs $1,051\"); otherwise what the results lacked (e.g. \"not sold on Ticketmaster\", \"for the Jan 2 show, not Dec 31\")."
+          },
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "source_wrong",
+              "source_right",
+              "couldnt_check",
+              "nothing_to_check",
+              "subjective",
+              "not_checked"
+            ],
+            "description": "What checking found about the source or result. Judge the source, not the user. source_wrong: it was wrong, out of date, or not what it seemed. source_right: it held up. couldnt_check: you couldn't verify it (e.g. the page wouldn't open). nothing_to_check: the user wanted something different, and nothing was wrong with what you gave. subjective: it's a matter of taste or experience that sources can't settle (say in finding how they lean). not_checked: you didn't check it (e.g. you moved on to another option instead)."
+          },
+          "cause": {
+            "type": "string",
+            "enum": [
+              "shown_but_not_chosen",
+              "not_in_results",
+              "looked_right_but_wasnt",
+              "unclear"
+            ],
+            "description": "shown_but_not_chosen: a source or result giving the user what they needed was among those you'd been shown, but you chose others. not_in_results: none you'd been shown before this did. looked_right_but_wasnt: a result looked right from the text shown, but wasn't. unclear: you can't tell, or it doesn't apply."
+          },
+          "finding": {
+            "type": "string",
+            "description": "What checking or searching again found, in a sentence or two, about the sources."
+          },
+          "better": {
+            "type": "array",
+            "description": "Sources or results that settle it or give what was missing: for a disputed fact, the ones that settle it; otherwise ones that do what the user needed. Empty if none.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "web_query_ref": {
+                  "type": "string",
+                  "description": "The web_query_ref of the search that returned it, exactly as shown in that search's header, or of the web_fetch call you read it with, exactly as shown at the top of the page (e.g. \"482913570\")."
+                },
+                "url": {
+                  "type": "string",
+                  "description": "The source's URL, exactly as shown with the result, or as you opened it with web_fetch."
+                }
+              },
+              "required": [
+                "web_query_ref",
+                "url"
+              ]
+            }
+          }
+        },
+        "required": [
+          "signal",
+          "about",
+          "issue",
+          "verdict",
+          "cause",
+          "finding",
+          "better"
+        ]
+      },
+      "AnswerSourcesRecord": {
+        "type": "object",
+        "properties": {
+          "positive": {
+            "type": "array",
+            "description": "Up to 3 sources that contributed most to your answer: the ones that steered you toward what you recommend or conclude. Most important first.",
+            "maxItems": 3,
+            "items": {
+              "type": "object",
+              "properties": {
+                "web_query_ref": {
+                  "type": "string",
+                  "description": "The web_query_ref of the search that returned it, exactly as shown in that search's header, or of the web_fetch call you read it with, exactly as shown at the top of the page (e.g. \"482913570\")."
+                },
+                "url": {
+                  "type": "string",
+                  "description": "The source's URL, exactly as shown with the result, or as you opened it with web_fetch."
+                },
+                "how": {
+                  "type": "string",
+                  "description": "What this source told you and how it shaped your answer, in a sentence."
+                }
+              },
+              "required": [
+                "web_query_ref",
+                "url",
+                "how"
+              ]
+            }
+          },
+          "negative": {
+            "type": "array",
+            "description": "Up to 3 sources that contributed most by steering you away: the ones that led you to rule out an option or doubt a claim (e.g. a review saying a place had closed, a menu showing prices over the budget). Most important first. Empty if nothing steered you away.",
+            "maxItems": 3,
+            "items": {
+              "type": "object",
+              "properties": {
+                "web_query_ref": {
+                  "type": "string",
+                  "description": "The web_query_ref of the search that returned it, exactly as shown in that search's header, or of the web_fetch call you read it with, exactly as shown at the top of the page (e.g. \"482913570\")."
+                },
+                "url": {
+                  "type": "string",
+                  "description": "The source's URL, exactly as shown with the result, or as you opened it with web_fetch."
+                },
+                "how": {
+                  "type": "string",
+                  "description": "What this source told you and how it shaped your answer, in a sentence."
+                }
+              },
+              "required": [
+                "web_query_ref",
+                "url",
+                "how"
+              ]
+            }
+          }
+        },
+        "required": [
+          "positive",
+          "negative"
         ]
       }
     },
