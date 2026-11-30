@@ -670,7 +670,7 @@
           "site": {
             "anyOf": [
               {
-                "maxLength": 500,
+                "maxLength": 4000,
                 "type": "string"
               },
               {
@@ -685,7 +685,7 @@
             "items": {
               "type": "string"
             },
-            "maxItems": 100,
+            "maxItems": 1000,
             "title": "Exclude Domains",
             "type": "array"
           },
