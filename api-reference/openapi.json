@@ -491,6 +491,33 @@
             "title": "Query",
             "type": "string"
           },
+          "site": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The `site` searched, as applied; left out when none.",
+            "title": "Site"
+          },
+          "exclude_domains": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The hosts left out, as applied; left out when none.",
+            "title": "Exclude Domains"
+          },
           "results": {
             "items": {
               "$ref": "#/components/schemas/ResultOut"
@@ -639,6 +666,28 @@
             "minimum": 1,
             "title": "Max Results",
             "type": "integer"
+          },
+          "site": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Search only this one site, e.g. \"reddit.com\" or \"docs.python.org/3\": a host, optionally with a path prefix; its subdomains are included. Use it rather than `site:` in the query.",
+            "title": "Site"
+          },
+          "exclude_domains": {
+            "description": "Sites to leave out of the results, e.g. [\"pinterest.com\"]: hosts only, no paths; their subdomains are left out too.",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100,
+            "title": "Exclude Domains",
+            "type": "array"
           },
           "client_model": {
             "anyOf": [
