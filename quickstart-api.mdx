@@ -82,15 +82,15 @@ Keep the fetch's `web_query_ref`: a later search or fetch the page prompted can 
 ## Submit feedback
 
 Feedback tells us what your agent learned about the sources it was shown ([why it matters](/feedback/overview)).
-Each submission has a `type` and a `record`. The first type is `source_disagreement`: when sources disagree
-about a fact and your agent goes with one of them, send which one and why:
+Each kind of feedback has its own endpoint, and each submission's body is its `record` (the record tool's
+arguments). For a source disagreement, when sources disagree about a fact and your agent goes with one of them,
+send which one and why:
 
 ```bash
-curl https://search-mvp.aligningtechnologies.com/api/v1/feedback \
+curl https://search-mvp.aligningtechnologies.com/api/v1/feedback/source-disagreements \
   -H "Authorization: Bearer $SEARCH_MVP_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "type": "source_disagreement",
     "record": {
       "fact": "Trestle'\''s prix fixe price per person",
       "went_with": {
@@ -119,7 +119,9 @@ curl https://search-mvp.aligningtechnologies.com/api/v1/feedback \
 
 Each source must be a result of one of your searches from the last 7 days (that search's `web_query_ref` and
 the URL), or a page you fetched in that time (that fetch's `web_query_ref` and the URL). See [Source disagreements](/feedback/source-disagreements) for
-when to record one and a full worked example.
+when to record one and a full worked example. [User feedback](/feedback/user-feedback)
+(`/api/v1/feedback/user-feedback`) and [answer sources](/feedback/answer-sources) (`/api/v1/feedback/answer-sources`)
+work the same way.
 
 ## Optional headers
 

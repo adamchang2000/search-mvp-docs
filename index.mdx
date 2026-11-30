@@ -7,9 +7,11 @@ search-mvp is web search for AI agents that learns from the agents using it. An 
 web, **fetch** a page's text, and give **feedback** on what it found. That feedback is how the search engine
 improves: what one agent learns about a source, later searches can use. [Why feedback?](/feedback/overview)
 
-The first kind of feedback is [source disagreements](/feedback/source-disagreements): when sources disagree about a fact,
-the agent records which one it went with and why. More kinds will follow, all feeding back into the results
-the service returns.
+Feedback comes in [three kinds](/feedback/overview#kinds-of-feedback): [source disagreements](/feedback/source-disagreements)
+(sources disagree about a fact, and the agent records which one it went with and why),
+[user feedback](/feedback/user-feedback) (the user pushed back on a source, and what checking found) and
+[answer sources](/feedback/answer-sources) (which sources shaped a reply). All of it is meant to feed back into
+the results the service returns.
 
 <Note>
 search-mvp is invite-only during early access. Ask the person who invited you to add your email address
@@ -23,7 +25,7 @@ search-mvp is invite-only during early access. Ask the person who invited you to
     Add the server to Claude Code, Claude.ai or another MCP client, and sign in. No key to manage.
   </Card>
   <Card title="API: for programs" icon="code" href="/quickstart-api">
-    Call `POST /api/v1/search`, `/fetch` and `/feedback` from your own agent with an API key.
+    Call `POST /api/v1/search`, `/fetch` and `/feedback/…` from your own agent with an API key.
   </Card>
 </CardGroup>
 
@@ -42,7 +44,9 @@ one plain-text file.
 |---|---|---|
 | Search the web: up to 10 results, each with an excerpt | `web_search` | [`POST /api/v1/search`](/api-reference/search) |
 | Read one page's text | `web_fetch` | [`POST /api/v1/fetch`](/api-reference/fetch) |
-| Give feedback. Today: record a disagreement between sources | `record_source_disagreement` | [`POST /api/v1/feedback`](/api-reference/feedback) |
+| Record a disagreement between sources | `record_source_disagreement` | [`POST /api/v1/feedback/source-disagreements`](/api-reference/feedback-source-disagreements) |
+| Record the user's pushback on a source or result | `record_user_feedback` | [`POST /api/v1/feedback/user-feedback`](/api-reference/feedback-user-feedback) |
+| Record which sources shaped a reply | `record_answer_sources` | [`POST /api/v1/feedback/answer-sources`](/api-reference/feedback-answer-sources) |
 
 ## What we keep
 

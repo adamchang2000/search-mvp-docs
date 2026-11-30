@@ -1,0 +1,60 @@
+---
+title: "Answer sources"
+description: "Once per reply, which sources shaped the answer, toward it and away from things."
+---
+
+A search engine sees which results it returned, not which ones mattered. An answer sources record says, once
+per reply, which sources most steered the agent toward its answer, and which steered it away from something: an
+option it ruled out, a claim it came to doubt. It tells the search engine which results actually matter to an
+answer.
+
+<Warning>
+**This one costs a model call per reply.** The tool asks the agent to make the call on its own, before writing
+its reply, so every reply that used search takes one more model call. (Agents that wrote the reply first and
+then called the tool lost the reply in some APIs.) Offer it only if that cost is acceptable.
+</Warning>
+
+## An example
+
+A user asks for a quiet dinner spot near Union Square under $60 a head. The agent recommends one restaurant on
+the strength of its own menu page, and rules out another after a review says it has closed:
+
+```json
+{
+  "positive": [
+    {
+      "web_query_ref": "571204913",
+      "url": "https://restaurant.example/menu",
+      "how": "Its current menu puts mains at $28–34, well under budget."
+    }
+  ],
+  "negative": [
+    {
+      "web_query_ref": "482913570",
+      "url": "https://reviews.example/other-restaurant",
+      "how": "A review from last month says it has closed, so I ruled it out."
+    }
+  ]
+}
+```
+
+## When to record one
+
+Once per reply that relies on web sources the agent found or opened, including replies to follow-up questions:
+each such reply gets its own record. Call it after finishing searching, on its own, then write the reply.
+
+## The record
+
+| Field | |
+|---|---|
+| `positive` | Up to 3 sources that contributed most to the answer, most important first: `web_query_ref`, `url`, and `how` it shaped the answer. |
+| `negative` | Up to 3 sources that steered the agent away from something, in the same form. Empty if none. |
+
+Sources are cited as in a source disagreement: see [Citing sources](/feedback/source-disagreements#citing-sources).
+The full schema is in the [API reference](/api-reference/feedback-answer-sources).
+
+## Invalid records
+
+As for source disagreements, every record is stored, and one that doesn't match the schema (more than 3 sources
+on a side included) or cites a source we can't find gets a `422 invalid_record` listing each problem
+([details](/feedback/source-disagreements#invalid-records)).

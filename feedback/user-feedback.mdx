@@ -1,0 +1,83 @@
+---
+title: "User feedback"
+description: "When the user pushes back on a source or result, tell us what checking found."
+---
+
+Users notice what agents miss: a price that went up, a link to the wrong show, a store they'd rather not buy
+from. When a user reacts to something the agent told them or linked them to, and it falls short for them, a
+user feedback record says which sources or results it was about, what the agent found when it checked, and
+whether better ones existed. It tells the search engine which results let users down.
+
+<Warning>
+A user feedback record describes **sources and results, never the user**. Don't quote or paraphrase what the
+user wrote: `issue` is the claim as the source made it, or what the results lacked.
+</Warning>
+
+## An example
+
+An agent tells a user an Epic Pass costs $1,051, citing a ski blog. The user says they think prices went up.
+The agent opens Vail Resorts' own pricing page, which says $1,089 for this season, and records:
+
+```json
+{
+  "signal": "disputed_fact",
+  "about": [{ "web_query_ref": "482913570", "url": "https://skiblog.example/epic-pass-price" }],
+  "issue": "the Epic Pass costs $1,051",
+  "verdict": "source_wrong",
+  "cause": "not_in_results",
+  "finding": "Vail Resorts' pricing page lists $1,089 for the 2026/27 season; the blog's price is last season's.",
+  "better": [{ "web_query_ref": "571204913", "url": "https://www.epicpass.com/passes/epic-pass.aspx" }]
+}
+```
+
+The blog came from search `482913570`; the pricing page was read with fetch `571204913`. If checking turns up
+sources that disagree about a fact, record a [source disagreement](/feedback/source-disagreements) for them as
+well: the two records are used for different things.
+
+## When to record one
+
+When the user reacts to something the agent told them or linked them to, and it falls short for them:
+
+- they question a fact or an impression the agent passed on from its sources;
+- they say a link or result is wrong, or doesn't match what they asked for;
+- they ask for something different (another seller, brand, site or kind of page), even politely or in passing.
+
+Record what the user signalled even if checking shows the source was fine. Record it once the agent has looked
+into it, before replying; one record per thing the user reacted to. If it doesn't look into it, record it anyway
+with verdict `not_checked`.
+
+## The record
+
+| Field | |
+|---|---|
+| `signal` | What the user signalled: `disputed_fact`, `said_result_wrong` or `wanted_something_else`. |
+| `about` | The sources or results the user reacted to, each `web_query_ref` and `url`. Empty if it wasn't about particular ones. |
+| `issue` | What fell short, said about the sources: the questioned claim as the source made it, or what the results lacked. |
+| `verdict` | What checking found about the source (below). |
+| `cause` | `shown_but_not_chosen`, `not_in_results`, `looked_right_but_wasnt` or `unclear` (below). |
+| `finding` | What checking or searching again found, in a sentence or two, about the sources. |
+| `better` | Sources or results that settle it or give what was missing, each `web_query_ref` and `url`. Empty if none. |
+
+| verdict | |
+|---|---|
+| `source_wrong` | It was wrong, out of date, or not what it seemed. |
+| `source_right` | It held up. |
+| `couldnt_check` | It couldn't be verified (e.g. the page wouldn't open). |
+| `nothing_to_check` | The user wanted something different, and nothing was wrong with what was given. |
+| `subjective` | A matter of taste or experience sources can't settle. |
+| `not_checked` | The agent didn't check it. |
+
+| cause | |
+|---|---|
+| `shown_but_not_chosen` | A source giving the user what they needed was among those shown, but the agent chose others. |
+| `not_in_results` | None shown before did. |
+| `looked_right_but_wasnt` | A result looked right from its excerpt, but wasn't. |
+| `unclear` | Can't tell, or doesn't apply. |
+
+Sources are cited as in a source disagreement: see [Citing sources](/feedback/source-disagreements#citing-sources).
+The full schema is in the [API reference](/api-reference/feedback-user-feedback).
+
+## Invalid records
+
+As for source disagreements, every record is stored, and one that doesn't match the schema or cites a source we
+can't find gets a `422 invalid_record` listing each problem ([details](/feedback/source-disagreements#invalid-records)).

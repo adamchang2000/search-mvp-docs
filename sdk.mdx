@@ -10,24 +10,33 @@ The SDK isn't published yet. Contact us for access.
 If you're building your own agent on the API rather than using MCP, the Python SDK saves you writing the
 glue:
 
-- **Tool definitions**: `web_search`, `web_fetch` and `record_source_disagreement`, with the descriptions the
-  MCP tools use, in Anthropic, OpenAI Chat Completions and OpenAI Responses formats.
+- **Tool definitions**: `web_search`, `web_fetch` and the record tools (`record_source_disagreement`,
+  `record_user_feedback`, `record_answer_sources`), with the descriptions the MCP tools use, in Anthropic,
+  OpenAI Chat Completions and OpenAI Responses formats. You choose which record tools to offer.
 - **`run_tool_call`**: maps a model's tool call to an API request and returns model-ready text: results with
   their search's `web_query_ref`, page text with its own `web_query_ref`, and errors as messages the model can act
   on.
 - **A client** (sync and async) with timeouts, and typed errors carrying the API's `code` and `retryable`.
 
 ```python
-from search_mvp_sdk import TOOLS, SearchClient, run_tool_call
+from search_mvp_sdk import SearchClient, ToolSet, run_tool_call, tools
 
 client = SearchClient()  # reads SEARCH_MVP_API_KEY from the environment
-tools = TOOLS.anthropic  # or TOOLS.openai / TOOLS.openai_responses
+tool_set = ToolSet.of(tools.search, tools.fetch, tools.feedback.record_source_disagreement)
+model_tools = tool_set.anthropic  # or tool_set.openai / tool_set.openai_responses
 
 # In your agent loop, for each tool call the model makes:
 text = run_tool_call(
-    call.name, call.arguments, client, client_model="claude-opus-5-5", user_id=end_user_uuid
+    call.name, call.arguments, client, tools=tool_set, client_model="claude-opus-5-5", user_id=end_user_uuid
 )
 ```
+
+`ToolSet.of` takes `tools.search` and `tools.fetch` (both required) and any of `tools.feedback`'s record tools:
+`record_source_disagreement`, `record_user_feedback` and `record_answer_sources`. The set builds what the model
+sees from the tools in it: the reminder after search results names only its record tools, and no description
+mentions a tool the set doesn't offer. Pass the same set as `tools=` to `run_tool_call` and the per-provider
+helpers. `ALL_TOOLS` is every tool the SDK has; it grows when a new SDK version adds one. `record_answer_sources`
+costs a model call per reply ([why](/feedback/answer-sources)).
 
 `client_model` is optional: the model making the calls, as its provider names it. The per-provider helpers
 (`handle_tool_calls`, `handle_tool_use`) fill it in from the model's response.

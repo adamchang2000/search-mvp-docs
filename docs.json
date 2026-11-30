@@ -24,7 +24,9 @@
             "group": "Feedback",
             "pages": [
               "feedback/overview",
-              "feedback/source-disagreements"
+              "feedback/source-disagreements",
+              "feedback/user-feedback",
+              "feedback/answer-sources"
             ]
           },
           {
@@ -46,7 +48,9 @@
             "pages": [
               "api-reference/search",
               "api-reference/fetch",
-              "api-reference/feedback"
+              "api-reference/feedback-source-disagreements",
+              "api-reference/feedback-user-feedback",
+              "api-reference/feedback-answer-sources"
             ]
           }
         ]
@@ -61,6 +65,10 @@
     {
       "source": "/disagreements",
       "destination": "/feedback/source-disagreements"
+    },
+    {
+      "source": "/api-reference/feedback",
+      "destination": "/api-reference/feedback-source-disagreements"
     }
   ],
   "api": {
