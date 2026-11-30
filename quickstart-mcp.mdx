@@ -1,6 +1,6 @@
 ---
 title: "Quickstart: MCP"
-description: "Add search-mvp to Claude Code, Claude.ai or another MCP client."
+description: "Add search-mvp to ChatGPT, Codex, Claude, Cursor, VS Code or another MCP client."
 ---
 
 The MCP server is at:
@@ -10,57 +10,197 @@ https://search-mvp.aligningtechnologies.com/mcp
 ```
 
 It uses the standard remote transport (Streamable HTTP) and OAuth sign-in, so any MCP client that supports
-remote servers can connect. There's nothing secret to configure: the first connection opens a sign-in page.
+remote servers can connect. There's no API key to configure: the first connection opens a sign-in page.
 
 <Note>
 Before you start, make sure your email address has been invited. You must sign in with **that exact address**.
 </Note>
 
-## Connect
+## Install
 
 <Tabs>
-  <Tab title="Claude Code">
+  <Tab title="ChatGPT & Codex" icon="/images/mcp-clients/chatgpt.svg">
+    ### ChatGPT
+
+    <Steps>
+      <Step title="Add a custom MCP server">
+        On the web, open [chatgpt.com/plugins](https://chatgpt.com/plugins), select **+**, then
+        **Add custom MCP server**. Name it `search-mvp` and set the **Server URL** to
+        `https://search-mvp.aligningtechnologies.com/mcp`.
+      </Step>
+      <Step title="Choose OAuth">
+        Set authentication to **OAuth** and leave the client credentials empty: ChatGPT registers itself
+        automatically. Accept the warning and choose **Create as a plugin**.
+      </Step>
+      <Step title="Install and sign in">
+        Install the new plugin from your personal plugins. A sign-in page opens; sign in with your invited
+        email (see [Signing in](#signing-in)).
+      </Step>
+      <Step title="Use it in a chat">
+        Type `@` in the message box and pick **search-mvp**, then ask something that needs a search.
+      </Step>
+    </Steps>
+
+    <Note>
+    ChatGPT keeps the tool definitions from when the plugin was added. When we ship new tools, open the
+    plugin's details page and choose **Refresh** to pick them up.
+    </Note>
+
+    ### Codex
+
+    The Codex CLI, IDE extension and desktop app share one config, so adding the server once covers all three.
+
     <Steps>
       <Step title="Add the server">
         ```bash
-        claude mcp add --transport http search-mvp https://search-mvp.aligningtechnologies.com/mcp
+        codex mcp add search-mvp --url https://search-mvp.aligningtechnologies.com/mcp
+        ```
+        Or add it to `~/.codex/config.toml` yourself:
+        ```toml
+        [mcp_servers.search-mvp]
+        url = "https://search-mvp.aligningtechnologies.com/mcp"
+        ```
+      </Step>
+      <Step title="Sign in">
+        ```bash
+        codex mcp login search-mvp
+        ```
+        A browser opens; sign in with your invited email. On a machine without a browser, add `--no-browser`
+        and paste the redirect URL back into the terminal.
+      </Step>
+      <Step title="Check it">
+        In Codex, run `/mcp`: **search-mvp** should be listed with `web_search` and `web_fetch`.
+      </Step>
+    </Steps>
+  </Tab>
+
+  <Tab title="Claude" icon="/images/mcp-clients/claude.svg">
+    ### Claude Code
+
+    <Steps>
+      <Step title="Add the server">
+        ```bash
+        claude mcp add --transport http --scope user search-mvp https://search-mvp.aligningtechnologies.com/mcp
         ```
         `--transport http` tells Claude Code this is a remote server URL, not a local command to run.
-        Add `--scope user` to make it available in every project.
+        `--scope user` makes it available in every project; leave it off to add it to the current project only.
       </Step>
       <Step title="Sign in">
         In Claude Code, run `/mcp`, choose **search-mvp**, then **Authenticate**. A browser opens; sign in
-        with your invited email (see [Signing in](#signing-in)).
+        with your invited email.
       </Step>
       <Step title="Try it">
         Ask Claude something that needs a search, e.g. *"What's on the menu at Trestle in San Francisco this week?"*.
         It will use `web_search` and `web_fetch`.
       </Step>
     </Steps>
-  </Tab>
-  <Tab title="Claude.ai">
+
+    ### Claude.ai, Desktop and mobile
+
+    These share your account's connectors: add it once on the web and it's available in the Claude apps too.
+
     <Steps>
       <Step title="Add a custom connector">
-        In **Settings → Connectors**, choose **Add custom connector**. Name it `search-mvp` and enter the URL
-        `https://search-mvp.aligningtechnologies.com/mcp`.
+        Open [claude.ai/customize/connectors](https://claude.ai/customize/connectors), choose **Add**, then
+        **Add custom connector**. Name it `search-mvp`, enter the URL
+        `https://search-mvp.aligningtechnologies.com/mcp`, and choose **Continue**.
       </Step>
       <Step title="Connect and sign in">
-        Choose **Connect**; a sign-in page opens. Sign in with your invited email.
+        Keep the default sign-in options and choose **Add**, then **Connect**. A sign-in page opens; sign in
+        with your invited email.
       </Step>
       <Step title="Turn it on in a chat">
-        In a conversation, enable **search-mvp** from the tools menu.
+        In a conversation, select **+**, find **search-mvp** under **Connectors**, and switch it on.
       </Step>
     </Steps>
+
+    <Tip>
+    On a Team or Enterprise plan, an owner adds the connector once under **Organization settings → Connectors**
+    (**Add → Custom**). Each member then chooses **Connect** next to it and signs in with their own invited email.
+    </Tip>
   </Tab>
-  <Tab title="Other clients">
-    Add a remote MCP server with the URL above. The client needs to support:
+
+  <Tab title="Cursor" icon="/images/mcp-clients/cursor.svg">
+    Add the server to `~/.cursor/mcp.json` (or `.cursor/mcp.json` in a project):
+
+    ```json
+    {
+      "mcpServers": {
+        "search-mvp": {
+          "url": "https://search-mvp.aligningtechnologies.com/mcp"
+        }
+      }
+    }
+    ```
+
+    Then open **Settings → MCP**: **search-mvp** shows a **Login** button the first time. Choose it and sign in
+    with your invited email.
+  </Tab>
+
+  <Tab title="VS Code" icon="/images/mcp-clients/vscode.svg">
+    Run **MCP: Add Server** from the Command Palette, choose **HTTP**, and enter
+    `https://search-mvp.aligningtechnologies.com/mcp` with the ID `search-mvp`.
+
+    Or add it to `.vscode/mcp.json` in your project. Note the `servers` key and `"type": "http"`, which differ
+    from most other clients:
+
+    ```json
+    {
+      "servers": {
+        "search-mvp": {
+          "type": "http",
+          "url": "https://search-mvp.aligningtechnologies.com/mcp"
+        }
+      }
+    }
+    ```
+
+    VS Code asks you to sign in the first time Copilot starts the server; sign in with your invited email.
+  </Tab>
+
+  <Tab title="Other clients" icon="plug">
+    Most clients take the same shape, a server name with a `url`:
+
+    ```json
+    {
+      "mcpServers": {
+        "search-mvp": {
+          "url": "https://search-mvp.aligningtechnologies.com/mcp"
+        }
+      }
+    }
+    ```
+
+    | Client | Where to add it | URL key |
+    |---|---|---|
+    | Windsurf | `~/.codeium/windsurf/mcp_config.json`, under `mcpServers` | **`serverUrl`** |
+    | Gemini CLI | `~/.gemini/settings.json`, under `mcpServers` | **`httpUrl`** |
+    | OpenCode | `opencode.json`, under `mcp`, with `"type": "remote"` | `url` |
+    | Kiro | `~/.kiro/settings/mcp.json`, under `mcpServers` | `url` |
+    | Zed | `settings.json`, under `context_servers` | `url` |
+
+    The client needs to support:
     - the **Streamable HTTP** transport;
     - **OAuth** sign-in as in the MCP authorization spec: the server answers an unauthenticated request with
       `401` and a `WWW-Authenticate` header pointing at
       `/.well-known/oauth-protected-resource`, which names the sign-in server.
 
     Clients register themselves automatically (Client ID Metadata Documents, or Dynamic Client Registration
-    for older clients).
+    for older clients), so there's no client ID to enter.
+
+    **Client only runs local servers?** Bridge to the remote server with
+    [`mcp-remote`](https://www.npmjs.com/package/mcp-remote), which also handles the sign-in:
+
+    ```json
+    {
+      "mcpServers": {
+        "search-mvp": {
+          "command": "npx",
+          "args": ["-y", "mcp-remote", "https://search-mvp.aligningtechnologies.com/mcp"]
+        }
+      }
+    }
+    ```
   </Tab>
 </Tabs>
 
@@ -79,4 +219,6 @@ do the same as before.
 |---|---|
 | `403` **not_invited**: "This user hasn't been invited to search-mvp…" | The email you signed in with isn't the invited one (or isn't verified). Sign in with the invited address, or ask for this one to be invited. |
 | The client keeps asking you to sign in | Your access was turned off, or the client didn't keep its sign-in. Remove and re-add the server. |
-| Tools don't appear | Check the server shows as connected (`/mcp` in Claude Code), and in Claude.ai that it's enabled in the conversation. |
+| Tools don't appear | Check the server shows as connected (`/mcp` in Claude Code and Codex, the connector or plugin settings in Claude.ai and ChatGPT), and that it's switched on in the conversation. |
+| ChatGPT uses old tool names or arguments | ChatGPT caches tool definitions. Open the plugin's details page and choose **Refresh**. |
+| `mcp-remote` keeps opening the sign-in page | Clear its saved sign-in (`rm -rf ~/.mcp-auth`) and try again. |
