@@ -21,14 +21,14 @@ To cover a topic from several angles, run several searches at once rather than o
 
 ### Following up on earlier searches
 
-Every search and every fetch returns an id, its web_query_id (`id` in the API, the `web_query_id` in each
-MCP result's header). When a search builds on earlier searches or pages, list their ids in
+Every search and every fetch returns a `web_query_ref` (in the API response, and in each MCP result's header).
+When a search builds on earlier searches or pages, list their web_query_refs in
 `following_up_on`: one that refines or narrows them, checks their results or digs into a page from them,
 follows up on a page you read, compares the same products, places or options, or answers the user's reaction
 to them. Use `[]` only for a search unrelated to anything before it, such as the first search on a new
 question.
 
-This is how the search engine connects the searches and pages in one task. Ids refer to your own searches
+This is how the search engine connects the searches and pages in one task. A web_query_ref refers to your own searches
 and fetches of the last 7 days. Searches sent in the same batch can't follow up on each other.
 
 ## web_fetch
@@ -40,11 +40,11 @@ need but doesn't show it. Long pages are cut off (`max_chars` in the API, up to 
 | Parameter | |
 |---|---|
 | `url` | The page to read. |
-| `following_up_on` | Ids of the searches and pages that led to this page: the search that returned it, or the fetched page that linked to it, and any others that pointed to it. `[]` if the URL didn't come from your searches or pages (the user gave it). Optional in the API; the MCP tool asks for it. |
+| `following_up_on` | The web_query_refs of the searches and pages that led to this page: the search that returned it, or the fetched page that linked to it, and any others that pointed to it. `[]` if the URL didn't come from your searches or pages (the user gave it). Optional in the API; the MCP tool asks for it. |
 | `max_chars` | 1–50,000 (API only). |
 
-Every fetch returns an id, its web_query_id (`id` in the API, the `web_query_id` on the line after
-`Fetch: <url>` in each MCP result). Later searches and fetches can name it in `following_up_on`, and it's
+Every fetch returns a `web_query_ref` (in the API response, and on the line after `Fetch: <url>` in each MCP
+result). Later searches and fetches can name it in `following_up_on`, and it's
 how a [source disagreement](/feedback/source-disagreements#citing-sources) cites a page read this way.
 
 A page that can't be read (it blocks automated access, doesn't exist, or has no readable text) is an error

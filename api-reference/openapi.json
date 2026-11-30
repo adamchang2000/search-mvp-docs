@@ -320,9 +320,9 @@
       },
       "SearchOut": {
         "properties": {
-          "id": {
-            "description": "This search's id (its web_query_id): pass it in `following_up_on` and in feedback records' sources (`web_query_id`).",
-            "title": "Id",
+          "web_query_ref": {
+            "description": "Refers back to this search: pass it in `following_up_on` and in feedback records' sources. 9 random digits, not unique: it's resolved against your organization's last 7 days, newest first.",
+            "title": "Web Query Ref",
             "type": "string"
           },
           "query": {
@@ -346,7 +346,7 @@
           }
         },
         "required": [
-          "id",
+          "web_query_ref",
           "query",
           "results",
           "usage",
@@ -454,7 +454,7 @@
             "title": "Objective"
           },
           "following_up_on": {
-            "description": "Ids (web_query_ids) of your earlier searches and fetches (the `id` of their responses, last 7 days) that this one builds on: a search it refines, checks, or continues, or a page it follows up on. `[]` for an unrelated search.",
+            "description": "The web_query_refs of your earlier searches and fetches (from their responses, last 7 days) that this one builds on: a search it refines, checks, or continues, or a page it follows up on. `[]` for an unrelated search.",
             "items": {
               "anyOf": [
                 {
@@ -499,9 +499,9 @@
       },
       "FetchOut": {
         "properties": {
-          "id": {
-            "description": "This fetch's id (its web_query_id): pass it in `following_up_on` and in feedback records' sources citing this page (`web_query_id`).",
-            "title": "Id",
+          "web_query_ref": {
+            "description": "Refers back to this fetch: pass it in `following_up_on` and in feedback records' sources citing this page. 9 random digits, not unique: it's resolved against your organization's last 7 days, newest first.",
+            "title": "Web Query Ref",
             "type": "string"
           },
           "url": {
@@ -564,7 +564,7 @@
           }
         },
         "required": [
-          "id",
+          "web_query_ref",
           "url",
           "title",
           "content",
@@ -594,7 +594,7 @@
             "type": "integer"
           },
           "following_up_on": {
-            "description": "Ids (web_query_ids) of your searches and fetches (the `id` of their responses, last 7 days) that led you to this page: the search that returned it, or the page that linked to it. `[]` for a URL that didn't come from your searches or pages.",
+            "description": "The web_query_refs of your searches and fetches (from their responses, last 7 days) that led you to this page: the search that returned it, or the page that linked to it. `[]` for a URL that didn't come from your searches or pages.",
             "items": {
               "anyOf": [
                 {
@@ -694,9 +694,9 @@
             "type": "object",
             "description": "The source you went with, what it says, and why.",
             "properties": {
-              "web_query_id": {
+              "web_query_ref": {
                 "type": "string",
-                "description": "The web_query_id of the search that returned it, exactly as shown in that search's header, or of the web_fetch call you read it with, exactly as shown at the top of the page (e.g. \"482913570\")."
+                "description": "The web_query_ref of the search that returned it, exactly as shown in that search's header, or of the web_fetch call you read it with, exactly as shown at the top of the page (e.g. \"482913570\")."
               },
               "url": {
                 "type": "string",
@@ -712,7 +712,7 @@
               }
             },
             "required": [
-              "web_query_id",
+              "web_query_ref",
               "url",
               "says",
               "why"
@@ -724,9 +724,9 @@
             "items": {
               "type": "object",
               "properties": {
-                "web_query_id": {
+                "web_query_ref": {
                   "type": "string",
-                  "description": "The web_query_id of the search that returned it, exactly as shown in that search's header, or of the web_fetch call you read it with, exactly as shown at the top of the page (e.g. \"482913570\")."
+                  "description": "The web_query_ref of the search that returned it, exactly as shown in that search's header, or of the web_fetch call you read it with, exactly as shown at the top of the page (e.g. \"482913570\")."
                 },
                 "url": {
                   "type": "string",
@@ -738,7 +738,7 @@
                 }
               },
               "required": [
-                "web_query_id",
+                "web_query_ref",
                 "url",
                 "says"
               ]
@@ -750,9 +750,9 @@
             "items": {
               "type": "object",
               "properties": {
-                "web_query_id": {
+                "web_query_ref": {
                   "type": "string",
-                  "description": "The web_query_id of the search that returned it, exactly as shown in that search's header, or of the web_fetch call you read it with, exactly as shown at the top of the page (e.g. \"482913570\")."
+                  "description": "The web_query_ref of the search that returned it, exactly as shown in that search's header, or of the web_fetch call you read it with, exactly as shown at the top of the page (e.g. \"482913570\")."
                 },
                 "url": {
                   "type": "string",
@@ -778,7 +778,7 @@
                 }
               },
               "required": [
-                "web_query_id",
+                "web_query_ref",
                 "url",
                 "says",
                 "reason",
