@@ -506,7 +506,7 @@
                 "type": "null"
               }
             ],
-            "description": "An opaque id you assign to the end user this request is made for, such as a UUID; it lets us attribute calls to that end user rather than your whole organization. Must not contain personal information such as an email address, phone number, username or name: hash such values before sending them. Optional; 64 characters at most: letters, digits, underscores and hyphens.",
+            "description": "An opaque id you assign to the end user this request is made for, such as a UUID; it lets us attribute calls to that end user rather than your whole organization. Must not contain personal information such as an email address, phone number, username or name: hash such values first, as SHA-256 in hex or base64url without padding. 1 to 64 characters: letters, digits, underscores and hyphens. Optional: leave it out when there's no end user.",
             "examples": [
               "7f3a9c52-1d4e-4b8a-9e60-2c5d8a1f0b37"
             ],
@@ -663,7 +663,7 @@
                 "type": "null"
               }
             ],
-            "description": "An opaque id you assign to the end user this request is made for, such as a UUID; it lets us attribute calls to that end user rather than your whole organization. Must not contain personal information such as an email address, phone number, username or name: hash such values before sending them. Optional; 64 characters at most: letters, digits, underscores and hyphens.",
+            "description": "An opaque id you assign to the end user this request is made for, such as a UUID; it lets us attribute calls to that end user rather than your whole organization. Must not contain personal information such as an email address, phone number, username or name: hash such values first, as SHA-256 in hex or base64url without padding. 1 to 64 characters: letters, digits, underscores and hyphens. Optional: leave it out when there's no end user.",
             "examples": [
               "7f3a9c52-1d4e-4b8a-9e60-2c5d8a1f0b37"
             ],
@@ -734,7 +734,7 @@
                 "type": "null"
               }
             ],
-            "description": "An opaque id you assign to the end user this request is made for, such as a UUID; it lets us attribute calls to that end user rather than your whole organization. Must not contain personal information such as an email address, phone number, username or name: hash such values before sending them. Optional; 64 characters at most: letters, digits, underscores and hyphens.",
+            "description": "An opaque id you assign to the end user this request is made for, such as a UUID; it lets us attribute calls to that end user rather than your whole organization. Must not contain personal information such as an email address, phone number, username or name: hash such values first, as SHA-256 in hex or base64url without padding. 1 to 64 characters: letters, digits, underscores and hyphens. Optional: leave it out when there's no end user.",
             "examples": [
               "7f3a9c52-1d4e-4b8a-9e60-2c5d8a1f0b37"
             ],

@@ -33,8 +33,9 @@ text = run_tool_call(
 (`handle_tool_calls`, `handle_tool_use`) fill it in from the model's response.
 
 `user_id` is optional too: an opaque id you assign to the end user the calls are made for, such as a UUID,
-up to 64 letters, digits, underscores and hyphens. Never send an email address, phone number, username or
-name: hash such values first. An invalid one raises `ValueError`.
+1 to 64 letters, digits, underscores and hyphens. Never send an email address, phone number, username or
+name: hash such values first, as SHA-256 in hex or base64url without padding (standard base64 and SHA-512 hex
+don't fit). An invalid one raises `ValueError`.
 
 Until then, everything the SDK does is plain HTTP: see the [API quickstart](/quickstart-api) and the
 [API reference](/api-reference/search).
