@@ -44,10 +44,15 @@
         "tab": "API reference",
         "groups": [
           {
-            "group": "Endpoints",
+            "group": "Core",
             "pages": [
               "api-reference/search",
-              "api-reference/fetch",
+              "api-reference/fetch"
+            ]
+          },
+          {
+            "group": "Record feedback",
+            "pages": [
               "api-reference/feedback-source-disagreements",
               "api-reference/feedback-user-feedback",
               "api-reference/feedback-answer-sources"
