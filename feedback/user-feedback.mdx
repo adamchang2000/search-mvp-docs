@@ -209,14 +209,17 @@ On the server, each call is one row in the `user_feedback_submissions` table:
 - the record exactly as received (`payload`), plus who sent it (organization, key or user, client, model,
   end-user id) and when;
 - whether it's `valid`, and if not, its `errors`;
-- for a valid record, links to every search and fetch it cites, and the query tree (the connected searches and
-  fetches of one task) it belongs to, so the record can be read beside what the agent saw and the results we
-  returned;
-- the sources matched loosely (a URL with tracking parameters dropped, say), and to which result.
+- for a valid record, the query tree (the connected searches and fetches of one task) it belongs to, so the record
+  can be read beside what the agent saw and the results we returned;
 - the record's own fields as columns: the `signal`, `issue`, `verdict`, `cause` and `finding`, when the record
   matches the schema (valid or not; a record that doesn't has none of them).
 
-Its sources aren't parsed into their own rows yet, and nothing aggregates records.
+Each of the record's sources is a row of its own, in `user_feedback_submission_sources`, when the record matches the
+schema (valid or not): which list it's in (`about` or `better`) and where, its URL and ID as given. For a valid
+record, each row also links the search or fetch the source resolved to, and the result a loosely matched URL
+(tracking parameters dropped, say) was taken to name.
+
+Nothing aggregates records yet.
 
 ## Invalid records
 
