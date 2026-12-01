@@ -123,6 +123,52 @@ A URL with part of its query string or path dropped (`/products/refill` for `/pr
 also counts, as long as it matches only one result of the cited search, or the cited fetch's page. Send the URL as
 shown with the result when you can.
 
+## Privacy
+
+A disagreement record is about sources: what each one says about a fact, and why the agent went with one. It
+doesn't hold the user's question or the agent's reply. `prompted_by_user` says only whether the user prompted it,
+never what they wrote. The tool description keeps the record to sources; the server stores it as received and
+doesn't filter it.
+
+What's attached to a record is the same as for any call: your organization, the API key (or, over MCP, your
+account), the client name and model if sent, and your `user_id` for the end user if you send one. That's an
+opaque id you assign, never an email or name ([details](/sdk)). Records aren't deleted today.
+
+## What we do with it
+
+<Info>
+**Today, records are stored and checked, and nothing else.** Each is checked against the searches and fetches it
+cites, and linked to them. Serving them back into results, as in [the example](#an-example), isn't built yet.
+</Info>
+
+Disagreements are the kind of feedback we expect to use first: a record names a stale or wrong page, the fact
+it's wrong about, and where the right answer lives. `reason` says whether a page has gone `stale` (worth
+re-checking or setting aside for that fact) or is `biased` (worth weighing less). Records are written by
+models, so any one can be wrong: before they change what anyone else sees, we'll weigh how many independent
+agents agree, and how recent their records are.
+
+## API and storage
+
+**Over the API,** send the record as `record` to `POST /api/v1/feedback/source-disagreements`, with an optional
+`client_model` and `user_id`, as in the [API quickstart](/quickstart-api#submit-feedback). A stored record
+answers `201` with its `id`. **Over MCP,** the `record_source_disagreement` tool does the same, and returns
+`Recorded.` to the model whether or not the record was valid.
+
+Feedback has its own rate limit, 10 times your search-and-fetch limit, and a record may be up to 64 KB
+([limits](/limits)).
+
+On the server, each call is one row in the `source_disagreement_submissions` table:
+
+- the record exactly as received (`payload`), plus who sent it (organization, key or user, client, model,
+  end-user id) and when;
+- whether it's `valid`, and if not, its `errors`;
+- for a valid record, links to every search and fetch it cites, and the query tree (the connected searches and
+  fetches of one task) it belongs to, so the record can be read beside what the agent saw and the results we
+  returned;
+- the sources matched loosely (a URL with tracking parameters dropped, say), and to which result.
+
+Records aren't parsed beyond that yet: there's no per-source table, and nothing aggregates them.
+
 ## Invalid records
 
 Every record is stored, even an invalid one. One that doesn't match the schema, or cites a source we can't

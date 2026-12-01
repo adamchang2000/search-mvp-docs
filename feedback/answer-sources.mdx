@@ -8,16 +8,21 @@ per reply, which sources most steered the agent toward its answer, and which ste
 option it ruled out, a claim it came to doubt. It tells the search engine which results actually matter to an
 answer.
 
-<Warning>
-**This one costs a model call per reply.** The tool asks the agent to make the call on its own, before writing
-its reply, so every reply that used search takes one more model call. (Agents that wrote the reply first and
-then called the tool lost the reply in some APIs.) Offer it only if that cost is acceptable.
-</Warning>
+It's one of three [kinds of feedback](/feedback/overview#kinds-of-feedback), and it's **opt-in**: over MCP your
+agent gets it, and with the [SDK](/sdk) you add it with `ToolSet.of(…, tools.feedback.record_answer_sources)` or
+`ALL_TOOLS`.
 
 ## An example
 
-A user asks for a quiet dinner spot near Union Square under $60 a head. The agent recommends one restaurant on
-the strength of its own menu page, and rules out another after a review says it has closed:
+A user asks for a quiet dinner spot near Union Square, under $60 a head. The agent searches and gets a page of
+candidates. Two stand out:
+
+- One restaurant's own menu (fetch `571204913`) puts mains at $28–34, comfortably in budget. That's the one
+  it recommends.
+- Another, ranked higher in the search results (search `482913570`), looks ideal from its listing, but a review
+  from last month says it has closed. The agent rules it out.
+
+Before writing the reply, it records:
 
 ```json
 {
@@ -38,10 +43,39 @@ the strength of its own menu page, and rules out another after a review says it 
 }
 ```
 
+`negative` isn't a list of bad sources. The review was among the most useful pages the agent read: it stopped
+the agent from sending the user to a closed restaurant. A negative source is one that **changed the answer by
+taking something out of it**.
+
+**Without the record,** all the search engine knows is that it returned ten results and the agent fetched one
+of them. It can't tell the menu that decided the answer from the pages the agent skimmed and ignored, and it
+never learns that the closure review mattered.
+
+**With records like this one,** across many agents and many questions, the search engine sees which pages
+actually decide answers to a kind of question, and which are returned often but never used. A page that keeps
+showing up in `negative` saying a place has closed is also a hint to check the listings that still show it as
+open.
+
 ## When to record one
 
-Once per reply that relies on web sources the agent found or opened, including replies to follow-up questions:
-each such reply gets its own record. Call it after finishing searching, on its own, then write the reply.
+- **Once per reply that relies on web sources** the agent found or opened, including replies to follow-up
+  questions: each such reply gets its own record. A reply that didn't use search needs none.
+- **After searching is done,** when the agent is ready to reply.
+- **On its own, before the reply.** Make the call in a message with no reply text, wait for it to return, then
+  write the reply. Some APIs deliver only a short summary of text written before a tool call, so an agent that
+  writes its reply and then calls the tool can lose the reply. In earlier tests one model lost 5 replies in 12
+  that way.
+
+That ordering is why this tool costs more than the others: every reply that used search takes one extra model
+call, which carries the whole conversation so far. Take that into account when deciding whether to offer it.
+
+Choosing the sources:
+
+- `positive`: up to 3 sources that contributed most to what the agent recommends or concludes, most important
+  first. Not a citation list: the ones that mattered, not every one that was read.
+- `negative`: up to 3 sources that most steered the agent away from something, such as a closure, a price over
+  budget, or a claim that turned out doubtful. Empty if nothing did.
+- `how`: in one sentence, what the source said and how it shaped the answer.
 
 ## The record
 
@@ -50,8 +84,65 @@ each such reply gets its own record. Call it after finishing searching, on its o
 | `positive` | Up to 3 sources that contributed most to the answer, most important first: `web_query_ref`, `url`, and `how` it shaped the answer. |
 | `negative` | Up to 3 sources that steered the agent away from something, in the same form. Empty if none. |
 
+Both fields are required; either may be an empty list. More than 3 on a side makes the record invalid.
+
 Sources are cited as in a source disagreement: see [Citing sources](/feedback/source-disagreements#citing-sources).
 The full schema is in the [API reference](/api-reference/feedback-answer-sources).
+
+## Privacy
+
+An answer sources record holds sources and a sentence about each: what the source said and how it shaped the
+answer. It doesn't hold the user's question or the agent's reply.
+
+`how` is free text, so it can carry some of the user's situation along ("well under budget"). That's expected:
+the sentence is about why a source mattered to this answer. It shouldn't carry anything about who the user is
+(names, contact details, health, finances beyond what the search was about). As with every record tool, the tool
+description is what keeps the record to sources; the server stores it as received and doesn't filter it.
+
+What's attached to a record is the same as for any call: your organization, the API key (or, over MCP, your
+account), the client name and model if sent, and your `user_id` for the end user if you send one. That's an
+opaque id you assign, never an email or name ([details](/sdk)). Records aren't deleted today.
+
+## What we do with it
+
+<Info>
+**Today, records are stored and checked, and nothing else.** Each is checked against the searches and fetches it
+cites, and linked to them. Nothing reads answer sources back into results yet, and how we'll use them isn't
+settled.
+</Info>
+
+Here's how we think about it so far. Every search returns up to ten results; answer sources say which of them
+earned their place. That's a relevance signal from the reader, not from a crawler, and it's one a search engine
+otherwise only guesses at from clicks. Combined across many agents:
+
+- pages that keep deciding answers to a kind of question could rank higher for it;
+- pages that are returned often but never used could rank lower;
+- pages that keep steering agents away (closures, price changes) point at other pages that may have gone stale.
+
+One record is one model's view of one reply, and models disagree about what mattered. Before any of this
+changes what anyone else sees, we'll weigh how many independent agents agree, and how recent their records are.
+
+## API and storage
+
+**Over the API,** send the record as `record` to `POST /api/v1/feedback/answer-sources`, with an optional
+`client_model` and `user_id`, as in the [API quickstart](/quickstart-api#submit-feedback). A stored record
+answers `201` with its `id`. **Over MCP,** the `record_answer_sources` tool does the same, and returns `Recorded.`
+to the model whether or not the record was valid.
+
+Feedback has its own rate limit, 10 times your search-and-fetch limit, and a record may be up to 64 KB
+([limits](/limits)).
+
+On the server, each call is one row in the `answer_sources_submissions` table:
+
+- the record exactly as received (`payload`), plus who sent it (organization, key or user, client, model,
+  end-user id) and when;
+- whether it's `valid`, and if not, its `errors`;
+- for a valid record, links to every search and fetch it cites, and the query tree (the connected searches and
+  fetches of one task) it belongs to, so the record can be read beside what the agent saw and the results we
+  returned;
+- the sources matched loosely (a URL with tracking parameters dropped, say), and to which result.
+
+Records aren't parsed beyond that yet: there's no per-source table, and nothing aggregates them.
 
 ## Invalid records
 
