@@ -213,8 +213,10 @@ On the server, each call is one row in the `user_feedback_submissions` table:
   fetches of one task) it belongs to, so the record can be read beside what the agent saw and the results we
   returned;
 - the sources matched loosely (a URL with tracking parameters dropped, say), and to which result.
+- the record's own fields as columns: the `signal`, `issue`, `verdict`, `cause` and `finding`, when the record
+  matches the schema (valid or not; a record that doesn't has none of them).
 
-Records aren't parsed beyond that yet: there's no per-source table, and nothing aggregates them.
+Its sources aren't parsed into their own rows yet, and nothing aggregates records.
 
 ## Invalid records
 
