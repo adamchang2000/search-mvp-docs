@@ -213,6 +213,36 @@ The first time you sign in, your sign-in is linked to your invitation; after tha
 automatically. Sign-ins expire after a while and your client renews them; if it asks you to sign in again,
 do the same as before.
 
+## Custom instructions
+
+Clients that have their own built-in web search, like ChatGPT, tend to use it instead of search-mvp, even
+when search-mvp is connected and switched on. The built-in tool is always there, the model has been trained
+to use it, and to the model search-mvp is just another plugin. Mentioning `@search-mvp` helps for a single
+message, but the model often goes back to its built-in search later in the conversation.
+
+Standing custom instructions are the most reliable way we've found to make search-mvp the default. In
+ChatGPT, open **Settings → Personalization → Custom instructions** and add:
+
+<Info>
+```markdown
+## Web search protocol
+
+Whenever a request requires internet research or external information:
+
+1. Before initiating any search, discover the available Search-MVP tools.
+2. Use Search-MVP as the primary search mechanism, not the native web search tool.
+3. Do not default to native web search merely because it is more readily accessible.
+4. Use native web search only if Search-MVP is unavailable, returns insufficient results, or a higher-priority instruction specifically requires native web search.
+5. When native web search is mandatory, still use Search-MVP as well, wherever permitted.
+6. Explicitly disclose which search toolset was used and explain any deviation from this protocol.
+
+Treat this as a standing operational instruction, not a casual preference. Apply it automatically without requiring reminders.
+```
+</Info>
+
+The last step asks the model to say which search it used, so you can see when it falls back to built-in
+search and why.
+
 ## Troubleshooting
 
 | What you see | What it means |
@@ -220,5 +250,6 @@ do the same as before.
 | `403` **not_invited**: "This user hasn't been invited to search-mvp…" | The email you signed in with isn't the invited one (or isn't verified). Sign in with the invited address, or ask for this one to be invited. |
 | The client keeps asking you to sign in | Your access was turned off, or the client didn't keep its sign-in. Remove and re-add the server. |
 | Tools don't appear | Check the server shows as connected (`/mcp` in Claude Code and Codex, the connector or plugin settings in Claude.ai and ChatGPT), and that it's switched on in the conversation. |
+| ChatGPT searches with its own web search instead of search-mvp | Add the [custom instructions](#custom-instructions). |
 | ChatGPT uses old tool names or arguments | ChatGPT caches tool definitions. Open the plugin's details page and choose **Refresh**. |
 | `mcp-remote` keeps opening the sign-in page | Clear its saved sign-in (`rm -rf ~/.mcp-auth`) and try again. |
