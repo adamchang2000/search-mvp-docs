@@ -119,8 +119,10 @@ an error saying to send it as `web_query_ref`.
 Sources must come from your own searches and fetches of the last 7 days. URLs that differ only in form count as the
 same page: `http` or `https`, `www.` or not, a trailing slash, a `#fragment`, or tracking parameters like `utm_*`.
 A URL with part of its query string or path dropped (`/products/refill` for `/products/refill?variant=4355`)
-also counts, as long as it matches only one result of the cited search, or the cited fetch's page. Send the URL as
-shown with the result when you can.
+also counts, as long as it matches only one result of the cited search, or the cited fetch's page. So does a URL
+with a few letters miscopied in a long part of its host or path (`nationlcar.com/…/northem-california-…`), when it's
+a miscopy of only one of them; differences in digits, the query string or short path segments (`/menu`, `/news`)
+never count, since that's where distinct pages differ. Send the URL as shown with the result when you can.
 
 ## Privacy
 
