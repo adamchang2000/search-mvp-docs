@@ -33,6 +33,10 @@ question.
 This is how the search engine connects the searches and pages in one task. A web_query_ref refers to your own searches
 and fetches of the last 7 days. Searches sent in the same batch can't follow up on each other.
 
+web_query_refs are for this server only: they aren't citation ids, and they mean nothing to the user. The MCP
+tool's description ends with a note saying so, since a model that writes many of them in record calls can start
+putting them in its reply where its own citations belong.
+
 ## web_fetch
 
 Reads one page by URL and returns its text. Use it when a result's excerpt suggests the page has what you
@@ -66,9 +70,20 @@ different, the agent records which sources it was about and what checking found,
 
 ## record_answer_sources
 
-Once per reply that used web sources, the sources that most steered the answer toward and away from things.
-It's called on its own before the reply, so it costs a model call per reply. See
-[Answer sources](/feedback/answer-sources).
+Once per reply that used web sources, every source the reply uses and how it uses each one (to back a
+recommendation, to rule something out, for a fact). It's called on its own before the reply, so it costs a model
+call per reply. See [Answer sources](/feedback/answer-sources).
+
+## What record tools return
+
+Every record tool returns the same text to the model, whether or not the record was valid:
+
+> Recorded. Note: web_query_refs (9-digit numbers like "482913570") are not citation IDs. If you cite sources in
+> your reply, use the citation format your instructions give, not web_query_refs.
+
+The note is there because models that had just written web_query_refs into a record sometimes cited them in the
+reply instead of their own citations. With it and the matching note on `web_search`, one model that did this in
+half its replies stopped doing it in our tests. Before SDK 0.11.0 record tools returned just `Recorded.`.
 
 ## Using the MCP tool descriptions in your own agent
 

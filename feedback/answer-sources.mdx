@@ -1,12 +1,12 @@
 ---
 title: "Answer sources"
-description: "Once per reply, which sources shaped the answer, toward it and away from things."
+description: "Once per reply, every source the answer uses, and how it uses each one."
 ---
 
 A search engine sees which results it returned, not which ones mattered. An answer sources record says, once
-per reply, which sources most steered the agent toward its answer, and which steered it away from something: an
-option it ruled out, a claim it came to doubt. It tells the search engine which results actually matter to an
-answer.
+per reply, which sources the answer actually used, and how: to back something it recommends, to rule something
+out (a place that has closed, a price over budget), or for a plain fact. It tells the search engine which results
+end up in answers, and in what role.
 
 It's one of three [kinds of feedback](/feedback/overview#kinds-of-feedback), and it's **opt-in**: over MCP your
 agent gets it, and with the [SDK](/sdk) you add it with `ToolSet.of(…, tools.feedback.record_answer_sources)` or
@@ -14,47 +14,43 @@ agent gets it, and with the [SDK](/sdk) you add it with `ToolSet.of(…, tools.f
 
 ## An example
 
-A user asks for a quiet dinner spot near Union Square, under $60 a head. The agent searches and gets a page of
-candidates. Two stand out:
+A user asks for a quiet dinner spot near Union Square, under $60 a head. The agent searches (search
+`482913570`) and gets a page of candidates, then opens one restaurant's menu (fetch `571204913`):
 
-- One restaurant's own menu (fetch `571204913`) puts mains at $28–34, comfortably in budget. That's the one
-  it recommends.
-- Another, ranked higher in the search results (search `482913570`), looks ideal from its listing, but a review
-  from last month says it has closed. The agent rules it out.
+- The menu puts mains at $28–34, comfortably in budget. That's the one it recommends.
+- Another restaurant, ranked higher in the search results, looks ideal from its listing, but a review from last
+  month in the same results says it has closed. The agent rules it out.
+- A third result gives the neighborhood's parking hours, which the reply mentions in passing.
 
 Before writing the reply, it records:
 
 ```json
 {
-  "positive": [
-    {
-      "web_query_ref": "571204913",
-      "url": "https://restaurant.example/menu",
-      "how": "Its current menu puts mains at $28–34, well under budget."
-    }
-  ],
-  "negative": [
-    {
-      "web_query_ref": "482913570",
-      "url": "https://reviews.example/other-restaurant",
-      "how": "A review from last month says it has closed, so I ruled it out."
-    }
+  "web_query_refs": ["482913570", "571204913"],
+  "sources": [
+    {"url": "https://restaurant.example/menu", "usage": "positive_recommendation"},
+    {"url": "https://reviews.example/other-restaurant", "usage": "negative_recommendation"},
+    {"url": "https://city.example/parking", "usage": "fact"}
   ]
 }
 ```
 
-`negative` isn't a list of bad sources. The review was among the most useful pages the agent read: it stopped
-the agent from sending the user to a closed restaurant. A negative source is one that **changed the answer by
-taking something out of it**.
+The agent lists the searches and pages it drew on once, and names each source by its URL. The server finds which
+of the listed calls showed each URL: the search's results for the review and the parking page, the fetch for the
+menu.
+
+`negative_recommendation` isn't a mark against a source. The review was among the most useful pages the agent
+read: it stopped the agent from sending the user to a closed restaurant. It's a source that **changed the answer
+by taking something out of it**.
 
 **Without the record,** all the search engine knows is that it returned ten results and the agent fetched one
 of them. It can't tell the menu that decided the answer from the pages the agent skimmed and ignored, and it
 never learns that the closure review mattered.
 
 **With records like this one,** across many agents and many questions, the search engine sees which pages
-actually decide answers to a kind of question, and which are returned often but never used. A page that keeps
-showing up in `negative` saying a place has closed is also a hint to check the listings that still show it as
-open.
+actually end up in answers to a kind of question, and which are returned often but never used. A page that keeps
+showing up as a `negative_recommendation` because a place has closed is also a hint to check the listings that
+still show it as open.
 
 ## When to record one
 
@@ -69,35 +65,48 @@ open.
 That ordering is why this tool costs more than the others: every reply that used search takes one extra model
 call, which carries the whole conversation so far. Take that into account when deciding whether to offer it.
 
-Choosing the sources:
-
-- `positive`: up to 3 sources that contributed most to what the agent recommends or concludes, most important
-  first. Not a citation list: the ones that mattered, not every one that was read.
-- `negative`: up to 3 sources that most steered the agent away from something, such as a closure, a price over
-  budget, or a claim that turned out doubtful. Empty if nothing did.
-- `how`: in one sentence, what the source said and how it shaped the answer.
+Choosing the sources: every source the reply takes text, facts, figures or recommendations from, in the order the
+reply first uses them; not the ones the agent looked at but didn't use. Models differ in how complete their lists
+are: in our tests some list nearly every source they cite, others only the main few.
 
 ## The record
 
 | Field | |
 |---|---|
-| `positive` | Up to 3 sources that contributed most to the answer, most important first: `web_query_ref`, `url`, and `how` it shaped the answer. |
-| `negative` | Up to 3 sources that steered the agent away from something, in the same form. Empty if none. |
+| `web_query_refs` | The searches and `web_fetch` calls the sources came from, each once, as the [web_query_ref](/feedback/source-disagreements#citing-sources) shown in each search's header or at the top of each page. |
+| `sources` | Every source that directly contributes to the reply: its `url`, exactly as shown with the result or as opened with `web_fetch`, and its `usage`. |
 
-Both fields are required; either may be an empty list. More than 3 on a side makes the record invalid.
+`usage` is one of:
 
-Sources are cited as in a source disagreement: see [Citing sources](/feedback/source-disagreements#citing-sources).
+| Usage | The source supports… |
+|---|---|
+| `positive_recommendation` | something the reply recommends: a product, place, plan or option it suggests |
+| `negative_recommendation` | advising against something, or ruling it out: a closure, a price over budget |
+| `fact` | a fact the reply states without recommending for or against anything: a price, a date, a spec, a limit |
+| `other` | anything else |
+
+Both fields are required. A record is valid when it matches the schema, every listed `web_query_ref` is a search
+or fetch of yours from the last 7 days, and every source's URL is among the results of a listed search or is the
+page of a listed fetch. A URL that matches only loosely (tracking parameters dropped, say) still counts. When
+several listed calls showed the same URL, the source is taken to come from the latest.
+
 The full schema is in the [API reference](/api-reference/feedback-answer-sources).
+
+### The earlier shape
+
+Before SDK 0.11.0 the tool took `positive` and `negative`: up to 3 sources each, each with its own
+`web_query_ref`, `url`, and `how` (a sentence on how it shaped the answer). The API still accepts that shape, from
+older SDKs and MCP clients holding the old tool definition, and reads it as the new one: each `positive` source as
+a `positive_recommendation` and each `negative` one as a `negative_recommendation`, resolved through its own
+`web_query_ref`, with its `how` kept. The record is stored as sent, and errors point into it as sent
+(`/negative/0/url`).
 
 ## Privacy
 
-An answer sources record holds sources and a sentence about each: what the source said and how it shaped the
-answer. It doesn't hold the user's question or the agent's reply.
-
-`how` is free text, so it can carry some of the user's situation along ("well under budget"). That's expected:
-the sentence is about why a source mattered to this answer. It shouldn't carry anything about who the user is
-(names, contact details, health, finances beyond what the search was about). As with every record tool, the tool
-description is what keeps the record to sources; the server stores it as received and doesn't filter it.
+An answer sources record holds sources: the searches and pages they came from, their URLs, and how the answer
+used each one. It doesn't hold the user's question or the agent's reply, and it has no free-text field (records
+in the earlier shape have `how`, a sentence about each source, which can carry some of the user's situation
+along). As with every record tool, the server stores the record as received and doesn't filter it.
 
 What's attached to a record is the same as for any call: your organization, the API key (or, over MCP, your
 account), the client name and model if sent, and your `user_id` for the end user if you send one. That's an
@@ -126,8 +135,9 @@ changes what anyone else sees, we'll weigh how many independent agents agree, an
 
 **Over the API,** send the record as `record` to `POST /api/v1/feedback/answer-sources`, with an optional
 `client_model` and `user_id`, as in the [API quickstart](/quickstart-api#submit-feedback). A stored record
-answers `201` with its `id`. **Over MCP,** the `record_answer_sources` tool does the same, and returns `Recorded.`
-to the model whether or not the record was valid.
+answers `201` with its `id`. **Over MCP,** the `record_answer_sources` tool does the same, and returns the same
+acknowledgement to the model whether or not the record was valid: `Recorded.`, with a note that web_query_refs
+aren't citation IDs (see [Tools](/tools#what-record-tools-return)).
 
 Feedback has its own rate limit, 10 times your search-and-fetch limit, and a record may be up to 64 KB
 ([limits](/limits)).
@@ -141,14 +151,15 @@ On the server, each call is one row in the `answer_sources_submissions` table:
   can be read beside what the agent saw and the results we returned.
 
 Each of the record's sources is a row of its own, in `answer_sources_submission_sources`, when the record matches
-the schema (valid or not): which list it's in (`positive` or `negative`) and where, its URL and ID as given; `how`
-it shaped the reply. For a valid record, each row also links the search or fetch the source resolved to, and the
-result a loosely matched URL (tracking parameters dropped, say) was taken to name.
+the schema (valid or not): its `usage` and position, and its URL as given (and, for the earlier shape, its own
+`web_query_ref` and `how`). For a valid record, each row also has the `web_query_ref` and search or fetch the
+source resolved to, and the result a loosely matched URL (tracking parameters dropped, say) was taken to name.
 
 Nothing aggregates records yet.
 
 ## Invalid records
 
-As for source disagreements, every record is stored, and one that doesn't match the schema (more than 3 sources
-on a side included) or cites a source we can't find gets a `422 invalid_record` listing each problem
+As for source disagreements, every record is stored, and one that doesn't match the schema, lists a
+`web_query_ref` we can't find, or has a source none of its listed calls showed gets a `422 invalid_record` listing
+each problem
 ([details](/feedback/source-disagreements#invalid-records)).

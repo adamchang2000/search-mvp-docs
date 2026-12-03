@@ -199,7 +199,8 @@ sees.
 **Over the API,** send the record as `record` to `POST /api/v1/feedback/user-feedback`, with an optional
 `client_model` and `user_id`, as in the [API quickstart](/quickstart-api#submit-feedback). A stored record
 answers `201` with its `id`. **Over MCP,** the `record_user_feedback` tool does the same, and returns
-`Recorded.` to the model whether or not the record was valid.
+the same acknowledgement to the model whether or not the record was valid
+([what it says](/tools#what-record-tools-return)).
 
 Feedback has its own rate limit, 10 times your search-and-fetch limit, and a record may be up to 64 KB
 ([limits](/limits)).

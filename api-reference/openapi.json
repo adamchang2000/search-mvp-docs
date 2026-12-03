@@ -395,7 +395,7 @@
             }
           }
         },
-        "description": "Record which sources shaped a reply: up to 3 that steered it toward its answer and up to 3 that steered it away\nfrom something (the record_answer_sources tool's arguments), once per reply. Stored and checked as source\ndisagreements are: a 422 `invalid_record` lists what's wrong.",
+        "description": "Record which sources a reply drew on: the searches and pages they came from (`web_query_refs`), and every source\nthat directly contributes to it, each with how the reply uses it (the record_answer_sources tool's arguments),\nonce per reply. Each source's URL must be among the results of a listed search, or the page of a listed fetch.\nStored and checked as source disagreements are: a 422 `invalid_record` lists what's wrong. The shape before SDK\n0.11.0 (`positive` and `negative`, each source with its own web_query_ref and `how`) is still accepted: its\npositive sources are read as positive_recommendation, its negative ones as negative_recommendation.",
         "tags": [
           "feedback"
         ],
@@ -999,7 +999,7 @@
         "properties": {
           "record": {
             "$ref": "#/components/schemas/AnswerSourcesRecord",
-            "description": "The sources that steered the reply toward its answer (positive) and away from something (negative)."
+            "description": "The searches and pages the reply drew on, and every source that directly contributes to it, each with how the reply uses it. The shape before SDK 0.11.0 (positive / negative, up to 3 sources each with its own web_query_ref and how) is still accepted, and read as this one."
           },
           "client_model": {
             "anyOf": [
@@ -1252,64 +1252,44 @@
       "AnswerSourcesRecord": {
         "type": "object",
         "properties": {
-          "positive": {
+          "web_query_refs": {
             "type": "array",
-            "description": "Up to 3 sources that contributed most to your answer: the ones that steered you toward what you recommend or conclude. Most important first.",
-            "maxItems": 3,
             "items": {
-              "type": "object",
-              "properties": {
-                "web_query_ref": {
-                  "type": "string",
-                  "description": "The web_query_ref of the search that returned it, exactly as shown in that search's header, or of the web_fetch call you read it with, exactly as shown at the top of the page (e.g. \"482913570\")."
-                },
-                "url": {
-                  "type": "string",
-                  "description": "The source's URL, exactly as shown with the result, or as you opened it with web_fetch."
-                },
-                "how": {
-                  "type": "string",
-                  "description": "What this source told you and how it shaped your answer, in a sentence."
-                }
-              },
-              "required": [
-                "web_query_ref",
-                "url",
-                "how"
-              ]
-            }
+              "type": "string"
+            },
+            "description": "The web_query_refs of the searches and web_fetch calls the sources below came from, each listed once, exactly as shown in each search's header or at the top of each page (e.g. [\"482913570\", \"571204570\"])."
           },
-          "negative": {
+          "sources": {
             "type": "array",
-            "description": "Up to 3 sources that contributed most by steering you away: the ones that led you to rule out an option or doubt a claim (e.g. a review saying a place had closed, a menu showing prices over the budget). Most important first. Empty if nothing steered you away.",
-            "maxItems": 3,
+            "description": "Every source that directly contributes text, facts, figures or recommendations to your reply, one entry per source, in the order your reply first uses them.",
             "items": {
               "type": "object",
               "properties": {
-                "web_query_ref": {
-                  "type": "string",
-                  "description": "The web_query_ref of the search that returned it, exactly as shown in that search's header, or of the web_fetch call you read it with, exactly as shown at the top of the page (e.g. \"482913570\")."
-                },
                 "url": {
                   "type": "string",
                   "description": "The source's URL, exactly as shown with the result, or as you opened it with web_fetch."
                 },
-                "how": {
+                "usage": {
                   "type": "string",
-                  "description": "What this source told you and how it shaped your answer, in a sentence."
+                  "enum": [
+                    "positive_recommendation",
+                    "negative_recommendation",
+                    "fact",
+                    "other"
+                  ],
+                  "description": "How your reply uses this source. positive_recommendation: it supports something you recommend (a product, place, plan or option you suggest). negative_recommendation: it supports advising against something, or ruling it out (e.g. a review saying a place had closed, a price over the budget). fact: it backs a fact you state without recommending for or against anything (a price, a date, a spec, a limit). other: anything else."
                 }
               },
               "required": [
-                "web_query_ref",
                 "url",
-                "how"
+                "usage"
               ]
             }
           }
         },
         "required": [
-          "positive",
-          "negative"
+          "web_query_refs",
+          "sources"
         ]
       }
     },
