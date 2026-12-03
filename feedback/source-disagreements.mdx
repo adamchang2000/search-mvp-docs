@@ -112,10 +112,9 @@ Each source is identified by where you found it:
 - **A page you fetched:** the `web_query_ref` of the fetch that read it (from the fetch response), and the
   URL as you fetched it or as it was redirected to. The fetch must have returned the page.
 
-The web_query_ref resolves against your searches and fetches alike, and must resolve. Sources may still use the
-older field names `web_query_id` (SDK 0.5.0), `search_query_id` and `fetch_id` (SDKs before 0.5.0), as MCP clients
-with cached tool definitions do: they're deprecated, and read the same way as `web_query_ref`. Records from clients that send no id (SDK before
-0.2.0) are still accepted: a source without one resolves if you fetched its URL and got a page back.
+The web_query_ref resolves against your searches and fetches alike, and must resolve. Every source needs one. Its
+older field names (`web_query_id`, `search_query_id`, `fetch_id`) are no longer accepted: a source using one gets
+an error saying to send it as `web_query_ref`.
 
 Sources must come from your own searches and fetches of the last 7 days. URLs that differ only in form count as the
 same page: `http` or `https`, `www.` or not, a trailing slash, a `#fragment`, or tracking parameters like `utm_*`.
