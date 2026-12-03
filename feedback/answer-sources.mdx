@@ -98,8 +98,8 @@ Before SDK 0.11.0 the tool took `positive` and `negative`: up to 3 sources each,
 `web_query_ref`, `url`, and `how` (a sentence on how it shaped the answer). The API still accepts that shape, from
 older SDKs and MCP clients holding the old tool definition, and reads it as the new one: each `positive` source as
 a `positive_recommendation` and each `negative` one as a `negative_recommendation`, resolved through its own
-`web_query_ref`, with its `how` kept. The record is stored as sent, and errors point into it as sent
-(`/negative/0/url`).
+`web_query_ref`, with its `how` kept. It's still held to its own rules: both lists, at most 3 sources each, each
+with a `how`. The record is stored as sent, and errors point into it as sent (`/negative/0/url`).
 
 ## Privacy
 
