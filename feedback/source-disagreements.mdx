@@ -125,10 +125,12 @@ a miscopy of only one of them. Differences in digits, the query string, the doma
 words or segments (`/menu`, `/news`), and whole words swapped, added or dropped (`epic-pass` for `ikon-pass`, a `uk.`
 subdomain) never count, since that's where distinct pages differ. Send the URL as shown with the result when you can.
 
-When the call a source names didn't show its URL, but another search or fetch linked to it did (one it followed
-up on, one that followed up on it, and so on: the conversation's chain of calls, linked by `following_up_on` and by
-the records already filed), the source is taken from the latest such call. A URL shown only in another conversation
-never counts.
+When the call a source names didn't show its URL exactly, but another search or fetch linked to it did (one it
+followed up on, one that followed up on it, and so on: the conversation's chain of calls, linked by `following_up_on`
+and by the records already filed), the source is taken from the latest such call. That's checked before the
+allowances above, since an exact URL elsewhere in the conversation is better evidence than a similar one under the
+cited call. A URL with part of its query string or path dropped also counts there, if it matches only one page in
+the chain; a miscopied one doesn't. A URL shown only in another conversation never counts.
 
 ## Privacy
 
